@@ -1,7 +1,7 @@
 {
   "name": "kitna-re",
   "version": "1.0.0",
-  "description": "",
+  "description": "Personal money and udhaar tracker with offline storage, settlements and optional account sync.",
   "directories": {
     "test": "tests"
   },
@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint src",
     "check": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "integration": "node tests/integration.cjs"
   },
   "repository": {
     "type": "git",
@@ -25,6 +26,7 @@
   },
   "homepage": "https://github.com/dinesh-2047/kitna-re#readme",
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
     "@fontsource-variable/manrope": "^6.0.0",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "@radix-ui/react-dialog": "^1.3.8",
@@ -36,11 +38,12 @@
     "exceljs": "^4.4.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.96.0",
+    "mongodb": "^7.9.1",
     "mongoose": "^9.13.7",
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "next-auth": "^5.0.0-beta.32",
-    "nodemailer": "^8.0.11",
+    "nodemailer": "^11.4.1",
     "papaparse": "^5.7.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
@@ -49,6 +52,7 @@
     "recharts": "^3.11.3",
     "serwist": "^9.6.0",
     "sonner": "^2.0.8",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
@@ -60,13 +64,28 @@
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "mongodb-memory-server": "^12.1.0",
     "prettier": "^3.10.3",
+    "smtp-server": "^3.23.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    },
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    },
+    "@auth/core": {
+      "nodemailer": "$nodemailer"
+    }
+  },
+  "private": true
 }
