@@ -1,0 +1,72 @@
+{
+  "name": "kitna-re",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack && node cache.mjs",
+    "start": "next start",
+    "lint": "eslint src",
+    "check": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dinesh-2047/kitna-re.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/dinesh-2047/kitna-re/issues"
+  },
+  "homepage": "https://github.com/dinesh-2047/kitna-re#readme",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "@radix-ui/react-dialog": "^1.3.8",
+    "@tanstack/react-query": "^5.109.0",
+    "bcryptjs": "^3.0.3",
+    "date-fns": "^4.4.0",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.96.0",
+    "mongoose": "^9.13.7",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "next-auth": "^5.0.0-beta.32",
+    "nodemailer": "^8.0.11",
+    "papaparse": "^5.7.2",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "recharts": "^3.11.3",
+    "serwist": "^9.6.0",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "mongodb-memory-server": "^12.1.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 510" fill="#151714" stroke="#151714" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<path id="star" d="M0 -29Q2 -3 22 0Q2 3 0 29Q-2 3 -22 0Q-2 -3 0 -29"/>
+<g id="shoe">
+<path d="M-17 -28Q0 -22 15 -29L16 -7H-19Z" fill="white"/>
+<path d="M-16 -21Q0 -15 15 -22" fill="none" stroke-width="3"/>
+<path d="M-24 -8Q-24 -18 -12 -15Q2 -10 13 -17Q19 -22 23 -15L32 -3Q47 -17 60 -10Q76 -3 75 15L72 21H-26Z"/>
+<path d="M40 13Q43 -13 60 -10Q76 -3 75 15M-27 13Q20 17 76 12L76 22Q28 29 -28 22Z" fill="white"/>
+<path d="M22 -11L13 -6M29 -5L21 0M-17 -5V4" fill="none" stroke="white"/>
+</g>
+<g id="fist" fill="white">
+<rect x="-15" y="-6" width="32" height="16" rx="8"/>
+<path d="M-14 -4Q-31 -13 -27 -28Q-32 -46 -18 -46Q-13 -58 -1 -51Q11 -57 16 -44Q29 -37 22 -22Q23 -10 13 -4Z"/>
+<path d="M-18 -46L-16 -37M-1 -51V-41M15 -44L12 -36M-26 -26Q-22 -38 -6 -33Q4 -27 -8 -21Q-4 -18 -4 -14" fill="none" stroke-width="3.5"/>
+</g>
+<g id="face" stroke-width="4">
+<ellipse cx="-15" cy="-12" rx="5" ry="16"/><ellipse cx="16" cy="-12" rx="5" ry="16"/>
+<path d="M-39 6Q-2 29 36 0Q3 69 -39 6Z"/>
+<path d="M-11 28Q-2 20 13 24Q2 36 -11 28Z" fill="white" stroke="none"/>
+<path d="M-45 10L-36 0M31 -4L42 3" fill="none"/>
+</g>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" stroke="none"/></pattern>
+</defs>
+<ellipse cx="242" cy="452" rx="138" ry="8"/><ellipse cx="474" cy="451" rx="87" ry="6"/>
+<use href="#star" transform="translate(111 87) rotate(-12) scale(.9)"/>
+<use href="#star" transform="translate(485 112) rotate(12) scale(1.2)" fill="#b9f65a"/>
+<use href="#star" transform="translate(535 167) scale(.5)"/>
+<use href="#star" transform="translate(50 326) scale(.56)" fill="#b9f65a"/>
+<path d="M177 121l-27 -28m48 12l-9 -39m31 36l6 -22M49 188l67 -14M17 219l52 -10m-24 61l32 -4M83 408l38 -4m-22 19l39 -4M532 226l19 -19m-6 35l31 -8" fill="none"/>
+<path d="M339 194Q398 212 413 144M203 298 Q213 399 125 350M259 293Q317 302 351 381" fill="none" stroke-width="22"/>
+<use href="#fist" transform="translate(414 139) rotate(20) scale(1.16)"/>
+<use href="#shoe" transform="translate(107 338) rotate(-64) scale(1.12)"/>
+<use href="#shoe" transform="translate(360 392) rotate(-29) scale(1.17)"/>
+<g transform="rotate(-14 247 214)">
+<path d="M109 129Q169 153 251 124T387 128L387 304Q321 278 251 303T109 307Z"/>
+<path d="M116 120Q173 145 258 115T395 119L395 295Q331 268 258 294T116 298Z" fill="#b9f65a"/>
+<path d="M132 149Q144 152 147 142Q198 151 258 130T364 127Q364 139 379 142L379 262Q365 260 364 272Q317 258 258 279T148 290Q146 277 132 275Z" fill="none" stroke-width="3"/>
+<circle cx="264" cy="205" r="71" fill="url(#dots)" stroke-width="3"/>
+<circle cx="270" cy="201" r="69" fill="#d6ff8e" stroke-width="3"/>
+<use href="#face" transform="translate(285 205) rotate(3) scale(1.04)"/>
+<path d="M250 166q6 -8 13 -6m31 -3q8 -2 12 4" fill="none"/>
+<text x="148" y="202" font-family="sans-serif" font-weight="bold" font-size="46" stroke="none">₹</text>
+<text x="348" y="253" font-family="sans-serif" font-weight="bold" font-size="33" stroke="none">₹</text>
+</g>
+<path d="M172 237Q67 247 117 296" fill="none" stroke-width="21"/>
+<use href="#fist" transform="translate(116 298) rotate(110) scale(1.15)"/>
+<g stroke-width="16" fill="none">
+<path d="M447 365Q430 408 413 387M488 365L518 422M423 312Q369 296 383 343M533 319Q574 338 582 294"/>
+</g>
+<use href="#shoe" transform="translate(402 380) rotate(-63) scale(.69)"/>
+<use href="#shoe" transform="translate(524 424) rotate(-13) scale(.74)"/>
+<use href="#fist" transform="translate(582 291) rotate(17) scale(.74)"/>
+<circle cx="456" cy="305" r="81" fill="#ed9e28"/>
+<path d="M392 263h36m-43 18h36m-43 18h36m-36 18h36m-31 18h36m-24 18h36m-20 16h36" stroke-width="3"/>
+<circle cx="470" cy="305" r="81" fill="#ffcf52"/>
+<circle cx="470" cy="305" r="67" fill="#ffe084" stroke-width="3"/>
+<use href="#face" transform="translate(482 305) rotate(9) scale(.88)"/>
+<use href="#fist" transform="translate(383 340) rotate(145) scale(.8)"/>
+</svg>
