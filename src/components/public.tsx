@@ -12,13 +12,14 @@ import {
   Smartphone,
   Check,
 } from "lucide-react";
+import { inApp } from "@/lib/app-mode";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { messages, errorText } from "@/lib/messages";
-export function Brand() {
+export function Brand({ appHref = "/login" }: { appHref?: string }) {
   return (
-    <a href="/" className="brand">
+    <a href={inApp() ? appHref : "/"} className="brand">
       <img width="42" height="42" src="/mark.svg" alt="" />
       kitna-re<span>.</span>
     </a>
@@ -395,7 +396,7 @@ export function Access({
                         setNotice(message);
                         throw Error(message);
                       }
-                      location.assign("/dashboard");
+                      location.replace("/dashboard");
                       return;
                     }
                     const [email, token] = location.hash.slice(1).split("|");

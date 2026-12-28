@@ -203,3 +203,39 @@ test("storage failures abort local save", async ({ page }) => {
   await expect(page.locator(".balance h2")).toHaveText("₹0");
   await expect(page.getByText("Quota test")).toHaveCount(0);
 });
+
+test("app resumes the authenticated and offline ledger, then logs out to login", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/login?app=android");
+  await expect(page.locator(".balance h2")).toHaveText("₹0");
+  await expect(page.locator("aside .brand")).toHaveAttribute(
+    "href",
+    "/dashboard",
+  );
+  await context.setOffline(true);
+  await page.goto("/login?app=android");
+  await expect(page.locator(".balance h2")).toHaveText("₹0");
+  await context.setOffline(false);
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await expect(page.locator(".brand")).toHaveAttribute("href", "/login");
+});
+
+test("an expired session on app launch stays on sign-in", async ({
+  page,
+  context,
+}) => {
+  await context.clearCookies();
+  await page.goto("/login?app=android");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("owner"))).toBeNull();
+});

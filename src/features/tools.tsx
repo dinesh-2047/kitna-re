@@ -21,6 +21,7 @@ import {
   format,
 } from "date-fns";
 import { toast } from "sonner";
+import { inApp } from "@/lib/app-mode";
 import { signOut } from "next-auth/react";
 import {
   Row,
@@ -525,7 +526,7 @@ export function Tools({
                   if (await store.queue.count())
                     return toast.error(messages.syncBeforeAction);
                   delete localStorage.owner;
-                  await signOut({ redirectTo: "/" });
+                  await signOut({ redirectTo: inApp() ? "/login" : "/" });
                 }}
               >
                 Log out
@@ -545,7 +546,7 @@ export function Tools({
                     await request("account", { action: "delete" });
                     delete localStorage.owner;
                     await store.db.delete();
-                    await signOut({ redirectTo: "/" });
+                    await signOut({ redirectTo: inApp() ? "/login" : "/" });
                   })
                 }
               >
