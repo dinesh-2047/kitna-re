@@ -395,7 +395,7 @@ export function Access({
                     <input
                       name="password"
                       type="password"
-                      minLength={10}
+                      minLength={6}
                       required
                     />
                   </label>

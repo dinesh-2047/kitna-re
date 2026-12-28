@@ -248,7 +248,17 @@ p {
 .strip div {
   width: max-content;
   gap: 38px;
-  margin-left: -30px;
+  padding-right: 38px;
+  animation: strip-slide 28s linear infinite;
+  will-change: transform;
+}
+@keyframes strip-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .strip span {
   gap: 38px;

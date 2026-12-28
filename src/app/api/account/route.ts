@@ -73,10 +73,10 @@ export async function POST(req: Request) {
   if (action === "register" || action === "reset-password") {
     if (
       typeof password !== "string" ||
-      password.length < 10 ||
+      password.length < 6 ||
       Buffer.byteLength(password) > 72
     )
-      return reply("Use at least 10 characters and at most 72 bytes", 400);
+      return reply("Use at least 6 characters and at most 72 bytes", 400);
   }
   if (action === "verify" || action === "reset-password") {
     if (action === "verify") {
