@@ -1,5 +1,5 @@
 import Dexie from "dexie";
-import { schema, row, kinds, Row, types } from "./finance";
+import { schema, kinds, Row } from "./finance";
 export type Change = { id: string; data: Row };
 export function database(owner: string) {
   const db = new Dexie("kitna-re-" + owner);
@@ -12,7 +12,7 @@ export function database(owner: string) {
   });
   const queue = db.table<Change & { seq: number }, number>("syncQueue"),
     meta = db.table("syncMetadata");
-  const cloud = owner !== "guest" && owner !== "demo";
+  const cloud = true;
   const table = (r: Row) => db.table<Row>(r.kind);
   async function save(...rows: Row[]) {
     await db.transaction("rw", db.tables, async () => {
@@ -50,30 +50,6 @@ export function database(owner: string) {
     return (
       await Promise.all(kinds.map((k) => db.table<Row>(k).toArray()))
     ).flat();
-  }
-  async function demo() {
-    if (owner !== "demo" || (await meta.get("seed"))) return;
-    const p = ["Rahul Sharma", "Priya Singh", "Aman Verma", "Neha Rao"].map(
-      (n, i) => ({ ...row("people", "INR", n), favorite: i === 0 }),
-    );
-    await db.transaction("rw", db.tables, async () => {
-      if (await meta.get("seed")) return;
-      await save(
-        ...p,
-        ...[150000, 700000, 400000].map((amount, i) => ({
-          ...row(
-            "transactions",
-            "INR",
-            ["Dinner & petrol", "Trip tickets", "Hostel expenses"][i],
-          ),
-          person: p[i].id,
-          amount,
-          type: types[i === 2 ? 1 : 0],
-          date: new Date(Date.now() - i * 86400000).toISOString(),
-        })),
-      );
-      await meta.put({ id: "seed" });
-    });
   }
   async function sync() {
     if (!cloud) return;
@@ -138,6 +114,6 @@ export function database(owner: string) {
       await meta.delete("conflict");
     });
   }
-  return { db, save, read, queue, meta, sync, resolve, demo, cloud, owner };
+  return { db, save, read, queue, meta, sync, resolve, cloud, owner };
 }
 export type Store = ReturnType<typeof database>;

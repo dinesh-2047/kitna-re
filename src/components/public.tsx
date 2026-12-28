@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  Play,
   Menu,
   X,
   WifiOff,
@@ -10,9 +9,6 @@ import {
   Clock3,
   IndianRupee,
   Smartphone,
-  Eye,
-  EyeOff,
-  Plus,
   Check,
 } from "lucide-react";
 import { useState } from "react";
@@ -53,39 +49,6 @@ export function Install() {
     </button>
   );
 }
-function Preview() {
-  const [hide, set] = useState(false),
-    [paid, pay] = useState(false);
-  return (
-    <div className="phone panel">
-      <div className="line">
-        <Brand />
-        <button aria-label="Toggle amounts" onClick={() => set(!hide)}>
-          {hide ? <EyeOff /> : <Eye />}
-        </button>
-      </div>
-      <div className="balance">
-        <small>Net outstanding</small>
-        <h2>{hide ? "••••" : paid ? "+₹3,000" : "+₹4,500"}</h2>
-      </div>
-      <h3>Recent people</h3>
-      {["Rahul Sharma", "Priya Singh", "Aman Verma"].map((s, i) => (
-        <div key={s} className="line entry">
-          <b>{s}</b>
-          <strong className={i === 2 ? "negative" : "positive"}>
-            {hide
-              ? "••••"
-              : [paid ? "Settled" : "+₹1,500", "+₹7,000", "−₹4,000"][i]}
-          </strong>
-        </div>
-      ))}
-      <button className="lime" onClick={() => pay(!paid)}>
-        {paid ? <Check /> : <Plus />}
-        {paid ? "Undo settlement" : "Settle Rahul’s balance"}
-      </button>
-    </div>
-  );
-}
 const features = [
   [
     Users,
@@ -105,7 +68,7 @@ const features = [
   [
     ShieldCheck,
     "Your choice",
-    "Start locally as a guest. Export a backup before clearing your browser.",
+    "Sign in to sync across devices and export a backup anytime.",
   ],
 ] as const;
 export function Landing() {
@@ -180,8 +143,8 @@ export function Landing() {
             <a className="btn lime" href="/register">
               Get started free <ArrowRight />
             </a>
-            <a className="btn outline" href="/demo">
-              <Play fill="currentColor" size={16} /> Try live demo
+            <a className="btn outline" href="/login">
+              Log in
             </a>
           </div>
           <div className="points">
@@ -192,7 +155,7 @@ export function Landing() {
               <Check /> Works offline
             </span>
             <span>
-              <Check /> No account needed
+              <Check /> Cloud sync
             </span>
           </div>
         </div>
@@ -241,19 +204,33 @@ export function Landing() {
           ))}
         </div>
       </section>
-      <section id="how" className="wrap split block">
-        <Preview />
-        <div>
-          <div className="caption">How it works</div>
-          <h2>From “I’ll pay you back” to “hisab barabar.”</h2>
-          <p>
-            Add a person, record what changed hands, then settle in full or in
-            parts. Try settling Rahul’s sample balance here.
-          </p>
-          <a href="/demo" className="btn black">
-            Explore demo <ArrowRight />
-          </a>
+      <section id="how" className="wrap block">
+        <div className="caption">How it works</div>
+        <h2>From “I’ll pay you back” to “hisab barabar.”</h2>
+        <div className="tiles">
+          {[
+            [
+              "1. Add a person",
+              "Create a page for each friend, customer or roommate.",
+            ],
+            [
+              "2. Log every entry",
+              "Record what you lend, borrow or repay—even offline.",
+            ],
+            [
+              "3. Settle balances",
+              "Settle in full or in parts and export statements anytime.",
+            ],
+          ].map(([heading, desc]) => (
+            <article className="panel" key={heading}>
+              <h3>{heading}</h3>
+              <p>{desc}</p>
+            </article>
+          ))}
         </div>
+        <a href="/register" className="btn black">
+          Get started <ArrowRight />
+        </a>
       </section>
       <section className="wrap block" id="offline">
         <WifiOff />
@@ -270,7 +247,7 @@ export function Landing() {
         {[
           [
             "Can I start for free?",
-            "Yes. Choose guest mode to start on this device.",
+            "Yes. Create a free account to track and sync your ledger.",
           ],
           [
             "Can I send money?",
@@ -278,7 +255,7 @@ export function Landing() {
           ],
           [
             "What happens if I clear browser data?",
-            "Guest records and unsynced changes will be lost. Export a backup first.",
+            "Unsynced changes will be lost. Sync or export a backup first.",
           ],
         ].map(([q, a]) => (
           <details key={q}>
@@ -325,7 +302,7 @@ const pages: Record<string, string> = {
   contact:
     "Send feedback through Help in your account or report technical issues on GitHub. Never post financial or personal data publicly.",
   privacy:
-    "Guest data stays in this browser. Signed-in data syncs to the configured database. Shared proposals disclose only what you submit. Browser storage is not encrypted by this app. Use a trusted device. Voice input may use your browser’s remote services.",
+    "Signed-in data syncs to the configured database. Shared proposals disclose only what you submit. Browser storage is not encrypted by this app. Use a trusted device. Voice input may use your browser’s remote services.",
   terms:
     "Verify your records and payments independently. This app records balances and does not move money. Keep secure backups. Use only contact information you have permission to store.",
 };
@@ -362,17 +339,6 @@ export function Access({
           </>
         ) : (
           <>
-            {page === "register" && (
-              <>
-                <a className="btn lime" href="/welcome">
-                  Continue as guest <ArrowRight />
-                </a>
-                <small>
-                  Stored on this device. Clearing browser data deletes guest
-                  records.
-                </small>
-              </>
-            )}
             {enabled ? (
               <form
                 className="stack"
@@ -457,13 +423,13 @@ export function Access({
               </form>
             ) : (
               <p>
-                Cloud accounts are unavailable here. You can use the local
-                ledger.
+                Cloud accounts are unavailable right now. Please try again
+                later.
               </p>
             )}
             <a href={page === "login" ? "/register" : "/login"}>
               {page === "login"
-                ? "Get started as guest or register →"
+                ? "Create an account →"
                 : "Already registered? Log in →"}
             </a>
           </>

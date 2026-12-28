@@ -53,6 +53,10 @@ export default function Page() {
       location.replace("/#" + page);
       return;
     }
+    if (["demo", "welcome"].includes(page)) {
+      location.replace("/login");
+      return;
+    }
     if (
       [
         "login",
@@ -73,32 +77,38 @@ export default function Page() {
     }
     async function start() {
       let owner =
-        page === "demo"
-          ? "demo"
-          : page === "welcome"
-            ? "guest"
-            : localStorage.owner || "guest";
-      if (owner !== "demo" && page !== "welcome" && navigator.onLine) {
+        localStorage.owner && !["guest", "demo"].includes(localStorage.owner)
+          ? localStorage.owner
+          : "";
+      if (navigator.onLine) {
         try {
           const cfg = await request("account");
-          if (cfg.enabled) {
-            const session = await getSession();
-            if (session?.user) {
-              owner = session.user.id!;
-              identify(session.user.name || "");
-              localStorage.owner = owner;
-            } else if (owner !== "guest") {
-              location.replace("/login");
-              return;
-            }
+          if (!cfg.enabled) {
+            location.replace("/login");
+            return;
+          }
+          const session = await getSession();
+          if (session?.user) {
+            owner = session.user.id!;
+            identify(session.user.name || "");
+            localStorage.owner = owner;
+          } else {
+            delete localStorage.owner;
+            location.replace("/login");
+            return;
           }
         } catch {
+          if (!owner) {
+            location.replace("/login");
+            return;
+          }
           toast.info("Using local storage");
         }
+      } else if (!owner) {
+        location.replace("/login");
+        return;
       }
-      const db = database(owner);
-      await db.demo();
-      connect(db);
+      connect(database(owner));
     }
     start().catch((e) => toast.error(String(e)));
   }, []);
@@ -115,8 +125,6 @@ export default function Page() {
           "people",
           "dashboard",
           "transactions",
-          "demo",
-          "welcome",
           "reminders",
           "groups",
           "backup",

@@ -110,7 +110,7 @@ export async function POST(req: Request) {
     return reply("You can now log in");
   }
   if (!process.env.SMTP_HOST)
-    return reply("Email service unavailable. Use guest mode.", 503);
+    return reply("Email service unavailable.", 503);
   const code = crypto.randomUUID(),
     purpose = action === "register" ? "verify" : "reset-password";
   const fields = {

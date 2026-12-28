@@ -98,14 +98,10 @@ export default function Ledger({
   username: string;
 }) {
   const { hide, mask } = usePrivacy();
-  const demo = store.owner === "demo",
-    guest = store.owner === "guest";
-  const [page, show] = useState(
-      ["demo", "welcome"].includes(path) ? "dashboard" : path,
-    ),
+  const [page, show] = useState(path),
     [id, pick] = useState(location.pathname.split("/")[2]),
     [draft, edit] = useState<Row>(),
-    [modal, open] = useState(path === "welcome" ? "Welcome to kitna-re" : ""),
+    [modal, open] = useState(""),
     [q, query] = useState(""),
     [filter, filterBy] = useState("All"),
     [count, more] = useState(40),
@@ -174,9 +170,7 @@ export default function Ledger({
     history.pushState(
       { p, target },
       "",
-      demo
-        ? "/demo#" + p + "/" + target
-        : "/" + p + (target ? "/" + target : ""),
+      "/" + p + (target ? "/" + target : ""),
     );
     window.scrollTo(0, 0);
   };
@@ -574,7 +568,7 @@ export default function Ledger({
       <button onClick={() => go(p)}>View all</button>
     </div>
   );
-  const selected = profile?.name || username || (demo ? "Dinesh" : "Guest");
+  const selected = profile?.name || username || "there";
   const repeats = recurring(tx, now);
   const main = page === "dashboard";
   const code =
@@ -626,9 +620,7 @@ export default function Ledger({
           <span className="avatar">{selected[0]}</span>
           <span>
             {selected}
-            <small>
-              {demo ? "Demo" : guest ? "Local only" : "Cloud account"}
-            </small>
+            <small>Cloud account</small>
           </span>
         </div>
       </aside>
@@ -679,17 +671,6 @@ export default function Ledger({
               </button>
             </div>
           </div>
-          {demo && (
-            <div className="notice line">
-              Demo · Sample records only<a href="/register">Get started →</a>
-            </div>
-          )}
-          {guest && (
-            <div className="notice line">
-              Guest · Clearing browser data deletes your ledger.
-              <a href="/login">Log in →</a>
-            </div>
-          )}
           {conflict && (
             <button className="black" onClick={() => open("Resolve conflict")}>
               Review conflicting changes
@@ -1271,8 +1252,8 @@ export default function Ledger({
           {modal === "Quick add" && (
             <>
               <p>
-                Try “Gave Rahul 500 for dinner” or “Aman se 1000 liye”. Check
-                the preview before saving.
+                Enter a person’s name, amount, and whether you lent, borrowed,
+                or repaid. Check the preview before saving.
               </p>
               <input value={quick} onChange={(e) => write(e.target.value)} />
               <button
@@ -1316,40 +1297,6 @@ export default function Ledger({
               >
                 Preview
               </button>
-            </>
-          )}
-          {modal === "Welcome to kitna-re" && (
-            <>
-              <p>
-                Ab kisi ka hisab bhoolna nahi. Choose your preferences, add
-                someone and record your first transaction. You can work offline
-                after caching. Back up before clearing storage.
-              </p>
-              <Tools
-                {...{
-                  page: "welcome",
-                  store,
-                  rows,
-                  edit,
-                  theme,
-                  themeSet,
-                  currency,
-                  change,
-                  language,
-                  speak,
-                  sync,
-                }}
-              />
-              <button
-                className="lime"
-                onClick={() => {
-                  go("dashboard");
-                  newPerson();
-                }}
-              >
-                Add first person
-              </button>
-              <button onClick={() => go("dashboard")}>Skip</button>
             </>
           )}
           {modal === "Statement" && (

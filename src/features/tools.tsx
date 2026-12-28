@@ -32,7 +32,7 @@ import {
   minor,
   fmt,
 } from "@/lib/finance";
-import { Store, database } from "@/lib/local";
+import { Store } from "@/lib/local";
 import { day } from "@/lib/entry";
 import { request, Install } from "@/components/public";
 import { backup, restore, statement } from "@/lib/files";
@@ -339,18 +339,6 @@ export function Backup({
         <small>
           Statement CSV requires matching people and excludes receipts.
         </small>
-        {store.cloud &&
-          !JSON.parse(localStorage.getItem("lock.guest") || "null") && (
-            <button
-              onClick={() =>
-                attempt(async () =>
-                  importRows(store, rows, await database("guest").read()),
-                )
-              }
-            >
-              Import guest data
-            </button>
-          )}
       </section>
       <Reports
         rows={tx}
@@ -463,10 +451,8 @@ export function Tools({
           ))}
         </select>
       </label>
-      {page !== "welcome" && (
-        <>
-          <label>
-            Appearance
+      <label>
+        Appearance
             <select
               value={theme}
               onChange={(e) => themeSet((localStorage.theme = e.target.value))}
@@ -578,8 +564,6 @@ export function Tools({
                 Restore {r.name || r.kind} · {r.date.slice(0, 10)}
               </button>
             ))}
-        </>
-      )}
     </section>
   );
 }

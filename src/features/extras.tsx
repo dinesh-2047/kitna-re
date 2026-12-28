@@ -26,7 +26,7 @@ export function Bulk({
       </p>
       <textarea
         rows={6}
-        placeholder="Rahul Sharma, lent, 500, Dinner"
+        placeholder="Name, lent, amount, reason"
         value={text}
         onChange={(e) => {
           set(e.target.value);
