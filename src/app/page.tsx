@@ -146,6 +146,7 @@ export default function Page() {
           "transactions",
           "reminders",
           "groups",
+          "trips",
           "backup",
           "reports",
           "help",

@@ -791,7 +791,8 @@ textarea {
   font-weight: 500;
 }
 input:not([type="checkbox"]),
-label select {
+label select,
+textarea {
   width: 100%;
   margin-top: 6px;
 }
@@ -824,6 +825,11 @@ input.amount {
   border-radius: 25px;
   z-index: 16;
   box-shadow: 0 20px 50px #0001;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sheet::-webkit-scrollbar {
+  display: none;
 }
 .sheet h2 {
   font-size: 22px;

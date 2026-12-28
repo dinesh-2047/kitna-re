@@ -19,6 +19,8 @@ export const kinds = [
   "transactions",
   "groups",
   "groupExpenses",
+  "trips",
+  "tripExpenses",
   "reminders",
   "settings",
   "categories",
@@ -86,6 +88,12 @@ export const schema = z
         sum(Object.values(x.shares)) === x.amount
       ),
     "Check expense totals",
+  )
+  .refine((x) => x.kind !== "trips" || !!x.name.trim(), "Trip name required")
+  .refine(
+    (x) =>
+      x.kind !== "tripExpenses" || !!(x.group && x.amount && x.name.trim()),
+    "Enter what you spent on and the amount",
   );
 export type Row = z.infer<typeof schema>;
 export function row(

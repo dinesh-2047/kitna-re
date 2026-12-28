@@ -3,7 +3,19 @@ import { schema, kinds, Row } from "./finance";
 export type Change = { id: string; data: Row };
 export function database(owner: string) {
   const db = new Dexie("kitna-re-" + owner);
+  const originalKinds = kinds.filter(
+    (k) => k !== "trips" && k !== "tripExpenses",
+  );
   db.version(1).stores({
+    ...Object.fromEntries(
+      originalKinds.map((k) => [k, "id,date,person,currency"]),
+    ),
+    users: "id",
+    syncMetadata: "id",
+    syncQueue: "++seq,id,data.id",
+    auditLogs: "id,data.id",
+  });
+  db.version(2).stores({
     ...Object.fromEntries(kinds.map((k) => [k, "id,date,person,currency"])),
     users: "id",
     syncMetadata: "id",

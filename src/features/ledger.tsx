@@ -32,6 +32,7 @@ import {
   RefreshCw,
   Camera,
   Ellipsis,
+  Plane,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Brand } from "@/components/public";
@@ -51,6 +52,7 @@ import { parse, share, day } from "@/lib/entry";
 import { Store } from "@/lib/local";
 import { Editor } from "./editor";
 import { Tools, Reports, Backup, Shared, Admin } from "./tools";
+import { Trips } from "./trips";
 import { messages, errorText } from "@/lib/messages";
 const usePrivacy = create<{ hide: boolean; mask: (hide: boolean) => void }>(
   (set) => ({ hide: false, mask: (hide) => set({ hide }) }),
@@ -60,6 +62,7 @@ const nav = [
   ["people", Users],
   ["transactions", ArrowRightLeft],
   ["groups", UsersRound],
+  ["trips", Plane],
   ["reminders", Clock3],
   ["reports", ChartColumn],
   ["notifications", Bell],
@@ -125,9 +128,13 @@ export default function Ledger({
     groups = active.filter(
       (r) => r.kind === "groups" && r.currency === currency,
     ),
+    trips = active.filter(
+      (r) => r.kind === "trips" && r.currency === currency,
+    ),
     profile = active.find((x) => x.kind === "settings"),
     current = people.find((x) => x.id === id),
     group = groups.find((x) => x.id === id),
+    trip = trips.find((x) => x.id === id),
     { balances, net, receive, pay, tx, last, running } = book(rows, currency),
     balance = balances[id] || 0;
   const directory = new Map(people.map((p) => [p.id, p.name]));
@@ -697,7 +704,7 @@ export default function Ledger({
                           : "evening")) +
                 ", " +
                 selected
-              ) : current || group ? (
+              ) : current || group || trip ? (
                 <button onClick={() => go(page)}>
                   <ArrowLeft />
                   {title(page)}
@@ -1130,6 +1137,9 @@ export default function Ledger({
                   ))}
               </>
             ))}
+          {page === "trips" && (
+            <Trips {...{ store, rows, currency, id, hide, go }} />
+          )}
           {page === "reports" && (
             <Insights rows={tx} people={people} money={money} />
           )}

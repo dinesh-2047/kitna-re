@@ -64,6 +64,8 @@ export function Editor({
     transactions: "transaction",
     groups: "group",
     groupExpenses: "expense",
+    trips: "trip",
+    tripExpenses: "expense",
     reminders: "reminder",
     settings: "profile",
     categories: "category",
