@@ -38,6 +38,9 @@ self.addEventListener("fetch", (e) => {
       }),
     );
 });
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 self.addEventListener("sync", (e) => {
   if (/^ledger-[0-9a-f]{24}$/.test(e.tag))
     e.waitUntil(

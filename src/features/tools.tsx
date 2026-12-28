@@ -37,11 +37,12 @@ import { day } from "@/lib/entry";
 import { request, Install } from "@/components/public";
 import { backup, restore, statement } from "@/lib/files";
 import { QRCodeSVG } from "qrcode.react";
+import { messages, errorText } from "@/lib/messages";
 async function attempt(action: () => Promise<unknown>) {
   try {
     await action();
   } catch (e) {
-    toast.error(String(e).slice(0, 220));
+    toast.error(errorText(e));
   }
 }
 export function Reports({
@@ -272,7 +273,7 @@ async function importRows(store: Store, rows: Row[], incoming: Row[]) {
         )
         .map((x) => ({ ...x, version: 0 })),
     );
-    toast.success("Import complete");
+    toast.success(messages.importComplete);
   }
 }
 export function Backup({
@@ -411,7 +412,7 @@ export function Tools({
                 const message = prompt("Feedback or bug report");
                 if (message) {
                   await request("account", { action: "feedback", message });
-                  toast.success("Sent");
+                  toast.success(messages.feedbackSent);
                 }
               })
             }
@@ -491,8 +492,8 @@ export function Tools({
               attempt(async () =>
                 toast.info(
                   (await navigator.storage.persist())
-                    ? "Storage protected"
-                    : "Permission unavailable. Use backups.",
+                    ? messages.storageProtected
+                    : messages.storageNotProtected,
                 ),
               )
             }
@@ -522,7 +523,7 @@ export function Tools({
               <button
                 onClick={async () => {
                   if (await store.queue.count())
-                    return toast.error("Sync pending changes first");
+                    return toast.error(messages.syncBeforeAction);
                   delete localStorage.owner;
                   await signOut({ redirectTo: "/" });
                 }}
@@ -533,7 +534,8 @@ export function Tools({
                 className="negative"
                 onClick={() =>
                   attempt(async () => {
-                    if (await store.queue.count()) throw Error("Sync first");
+                    if (await store.queue.count())
+                      throw Error(messages.syncBeforeAction);
                     if (
                       prompt(
                         "Delete your account and synced records permanently? Enter DELETE",

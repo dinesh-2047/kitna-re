@@ -26,7 +26,8 @@ export async function GET() {
   });
 }
 export async function POST(req: Request) {
-  if (!safe(req)) return reply("Invalid origin", 403);
+  if (!safe(req))
+    return reply("Request couldn't be verified. Refresh and try again.", 403);
   const {
     action,
     email: raw,

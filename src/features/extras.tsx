@@ -5,6 +5,7 @@ import { Row, types, minor, row, decimal, delta, sum } from "@/lib/finance";
 import { Store } from "@/lib/local";
 import { download } from "@/lib/files";
 import Papa from "papaparse";
+import { errorText } from "@/lib/messages";
 export function Bulk({
   store,
   people,
@@ -76,7 +77,7 @@ export function Bulk({
               }),
             );
           } catch (e) {
-            toast.error(String(e));
+            toast.error(errorText(e));
           }
         }}
       >

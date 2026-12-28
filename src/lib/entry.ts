@@ -64,10 +64,11 @@ export async function photo(file: File) {
   if (src.length > 750000) throw Error("Image too large");
   return src;
 }
-export async function share(text: string) {
-  if (navigator.share) await navigator.share({ text });
-  else {
-    await navigator.clipboard.writeText(text);
-    alert("Copied");
+export async function share(text: string): Promise<"shared" | "copied"> {
+  if (navigator.share) {
+    await navigator.share({ text });
+    return "shared";
   }
+  await navigator.clipboard.writeText(text);
+  return "copied";
 }

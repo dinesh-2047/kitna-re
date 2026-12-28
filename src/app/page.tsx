@@ -6,27 +6,47 @@ import { getSession } from "next-auth/react";
 import { Lock } from "@/features/lock";
 import Ledger from "@/features/ledger";
 import { database, Store } from "@/lib/local";
+import { messages, errorText } from "@/lib/messages";
 export default function Page() {
   const [path, set] = useState(""),
     [config, configure] = useState({ enabled: false, google: false }),
     [store, connect] = useState<Store>(),
     [name, identify] = useState("");
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      let reloading = false;
+      let refreshed = false;
+      const hadController = !!navigator.serviceWorker.controller;
+      const notifyUpdate = (worker: ServiceWorker) =>
+        toast(messages.updateReady, {
+          id: "app-update",
+          duration: Infinity,
+          action: {
+            label: messages.updateAction,
+            onClick: () => {
+              reloading = true;
+              worker.postMessage({ type: "SKIP_WAITING" });
+            },
+          },
+        });
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloading) {
+          if (!refreshed) {
+            refreshed = true;
+            location.reload();
+          }
+          return;
+        }
+        if (!hadController)
+          toast.success(messages.offlineReady, {
+            position: "bottom-center",
+            duration: 1800,
+          });
+      });
       navigator.serviceWorker
         .register("/sw.js")
         .then((r) => {
-          if (r.waiting) toast("Update ready. Close all tabs to apply.");
-          if (!navigator.serviceWorker.controller)
-            navigator.serviceWorker.addEventListener(
-              "controllerchange",
-              () =>
-                toast.success("Ready to use offline", {
-                  position: "bottom-center",
-                  duration: 1800,
-                }),
-              { once: true },
-            );
+          if (r.waiting) notifyUpdate(r.waiting);
           r.addEventListener("updatefound", () => {
             const worker = r.installing;
             worker?.addEventListener("statechange", () => {
@@ -34,18 +54,17 @@ export default function Page() {
                 worker.state === "installed" &&
                 navigator.serviceWorker.controller
               )
-                toast("Update ready. Close all tabs to apply.");
+                notifyUpdate(worker);
               if (
                 worker.state === "redundant" &&
                 !navigator.serviceWorker.controller
               )
-                toast.error(
-                  "Offline cache unavailable. Reload online to retry.",
-                );
+                toast.error(messages.offlineUnavailable);
             });
           });
         })
-        .catch(() => toast.error("Offline caching unavailable"));
+        .catch(() => toast.error(messages.offlineUnavailable));
+    }
     const page = location.pathname.split("/")[1];
     set(page);
     if (!page) return;
@@ -102,7 +121,7 @@ export default function Page() {
             location.replace("/login");
             return;
           }
-          toast.info("Using local storage");
+          toast.info(messages.usingDeviceCopy);
         }
       } else if (!owner) {
         location.replace("/login");
@@ -110,7 +129,7 @@ export default function Page() {
       }
       connect(database(owner));
     }
-    start().catch((e) => toast.error(String(e)));
+    start().catch((e) => toast.error(errorText(e)));
   }, []);
   return (
     <>

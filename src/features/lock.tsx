@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Brand } from "@/components/public";
 import { Store } from "@/lib/local";
+import { messages } from "@/lib/messages";
 const random = () => crypto.getRandomValues(new Uint8Array(32));
 async function derive(pin: string, salt: number[]) {
   const input = await crypto.subtle.importKey(
@@ -52,10 +53,11 @@ export function LockSettings({ store }: { store: Store }) {
             pin = String(f.get("pin"));
           if (lock) {
             if ((await derive(pin, lock.salt)) !== lock.proof)
-              return toast.error("Incorrect PIN");
+              return toast.error(messages.incorrectPin);
             save(null);
           } else {
-            if (pin !== f.get("confirm")) return toast.error("PINs differ");
+            if (pin !== f.get("confirm"))
+              return toast.error(messages.pinsMismatch);
             const salt = Array.from(random());
             save({ salt, proof: await derive(pin, salt) });
           }
@@ -117,9 +119,9 @@ export function LockSettings({ store }: { store: Store }) {
                     ...lock,
                     credential: Array.from(new Uint8Array(c.rawId)),
                   });
-                  toast.success("Device unlock enabled");
+                  toast.success(messages.deviceUnlockEnabled);
                 } catch {
-                  toast.error("Device unlock unavailable or cancelled");
+                  toast.error(messages.deviceUnlockUnavailable);
                 }
               }}
             >
@@ -173,7 +175,7 @@ export function Lock({
           if ((await derive(pin, locked.salt)) === locked.proof) set(null);
           else {
             fail(failed + 1);
-            toast.error("Incorrect PIN");
+            toast.error(messages.incorrectPin);
           }
         }}
       >
@@ -206,7 +208,7 @@ export function Lock({
                 )
                   set(null);
               } catch {
-                toast.error("Use your PIN instead");
+                toast.error(messages.pinFallback);
               }
             }}
           >

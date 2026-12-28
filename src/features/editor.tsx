@@ -13,6 +13,7 @@ import { photo, categories, methods, day } from "@/lib/entry";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
+import { messages, errorText } from "@/lib/messages";
 import { Store } from "@/lib/local";
 import { useLiveQuery } from "dexie-react-hooks";
 export function Editor({
@@ -264,12 +265,12 @@ export function Editor({
                 !r.version &&
                 next.amount === Math.abs(balances[pid]) &&
                 type?.startsWith("Repayment")
-                ? "Hisab barabar!"
-                : "Saved on this device",
+                ? messages.settled
+                : messages.saved,
             );
             close();
           } catch (error) {
-            toast.error(String(error));
+            toast.error(errorText(error));
           } finally {
             lock(false);
           }
@@ -519,7 +520,7 @@ export function Editor({
                       await store.save({ ...r, deleted: true });
                       close();
                     } catch (e) {
-                      toast.error(String(e));
+                      toast.error(errorText(e));
                     }
                 }}
               >

@@ -51,6 +51,7 @@ import { parse, share, day } from "@/lib/entry";
 import { Store } from "@/lib/local";
 import { Editor } from "./editor";
 import { Tools, Reports, Backup, Shared, Admin } from "./tools";
+import { messages, errorText } from "@/lib/messages";
 const usePrivacy = create<{ hide: boolean; mask: (hide: boolean) => void }>(
   (set) => ({ hide: false, mask: (hide) => set({ hide }) }),
 );
@@ -183,13 +184,19 @@ export default function Ledger({
   const save = async (...changes: Row[]) => {
     try {
       await store.save(...changes);
-      toast.success("Saved on this device");
+      toast.success(messages.saved);
       return true;
     } catch (e) {
-      toast.error(String(e));
+      toast.error(errorText(e));
       return false;
     }
   };
+  const shareText = (text: string) =>
+    share(text)
+      .then((result) => {
+        if (result === "copied") toast.success(messages.copied);
+      })
+      .catch(() => toast.error(messages.genericError));
   const add = (type?: Row["type"], person = current?.id) => {
     open("");
     edit(
@@ -212,24 +219,24 @@ export default function Ledger({
     async function execute(manual = false) {
       clearTimeout(retry.current);
       if (!navigator.onLine) {
-        update("Offline");
+        update(messages.offline);
         return;
       }
       if (!store.cloud) {
-        update("Saved locally");
+        update(messages.saved);
         return;
       }
       if (!manual && blocked.current === store.owner) return;
       blocked.current = "";
-      update("Syncing…");
+      update(messages.syncing);
       try {
         await store.sync();
         backoff.current = 1000;
-        update("Synced");
+        update(messages.synced);
       } catch (e) {
-        const message = String(e).replace("Error: ", "");
-        update(message);
-        if (message === "Login required" || message === "Sync forbidden") {
+        const raw = String(e).replace("Error: ", "");
+        update(errorText(e, messages.syncFailed));
+        if (raw === "Login required" || raw === "Sync forbidden") {
           blocked.current = store.owner;
           return;
         }
@@ -419,7 +426,7 @@ export default function Ledger({
             </button>
             <button
               onClick={() =>
-                share(
+                shareText(
                   [
                     name(t.person),
                     t.type,
@@ -672,8 +679,8 @@ export default function Ledger({
               Review conflicting changes
             </button>
           )}
-          {status === "Login required" && (
-            <a href="/login">Log in again to sync</a>
+          {status === messages.loginRequired && (
+            <a href="/login">Sign in again to sync</a>
           )}
           <div className="line">
             <h2>
@@ -859,7 +866,7 @@ export default function Ledger({
                             email: p.email?.[0],
                           });
                       } catch {
-                        toast.info("Contact picker closed or unavailable");
+                        toast.info(messages.contactPickerUnavailable);
                       }
                     }}
                   >
@@ -967,7 +974,7 @@ export default function Ledger({
                   <button onClick={() => open("Statement")}>Statement</button>
                   <button
                     onClick={() =>
-                      share(
+                      shareText(
                         current.name +
                           " · " +
                           label(balance) +
@@ -1267,11 +1274,11 @@ export default function Ledger({
                       webkitSpeechRecognition?: Speech;
                     },
                     S = w.SpeechRecognition || w.webkitSpeechRecognition;
-                  if (!S) return toast.info("Voice unavailable. Type instead.");
+                  if (!S) return toast.info(messages.voiceUnavailable);
                   const s = new S();
                   s.lang = language === "Hindi" ? "hi-IN" : "en-IN";
                   s.onresult = (e) => write(e.results[0][0].transcript);
-                  s.onerror = () => toast.error("Voice unavailable");
+                  s.onerror = () => toast.error(messages.voiceFailed);
                   s.start();
                 }}
               >
@@ -1287,7 +1294,7 @@ export default function Ledger({
                     });
                     open("");
                   } catch (e) {
-                    toast.error(String(e));
+                    toast.error(errorText(e));
                   }
                 }}
               >
@@ -1308,7 +1315,7 @@ export default function Ledger({
             <>
               <QRCodeSVG value={code} />
               <a href={code}>Open payment app</a>
-              <button onClick={() => share(code)}>Share request</button>
+              <button onClick={() => shareText(code)}>Share request</button>
               <button
                 onClick={() => navigator.clipboard.writeText(profile!.upi!)}
               >
@@ -1325,7 +1332,7 @@ export default function Ledger({
                   key={p.id}
                   onClick={async () => {
                     if (rows.some((g) => g.members?.includes(p.id)))
-                      return toast.error("Remove group membership first");
+                      return toast.error(messages.removeGroupsFirst);
                     if (
                       confirm(
                         "Move all entries from " +

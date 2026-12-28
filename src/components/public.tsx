@@ -14,6 +14,7 @@ import {
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
+import { messages, errorText } from "@/lib/messages";
 export function Brand() {
   return (
     <a href="/" className="brand">
@@ -39,10 +40,7 @@ export function Install() {
           return;
         }
         await navigator.storage?.persist?.();
-        toast.info(
-          "On iPhone, open Share → Add to Home Screen. On Android or desktop, use the browser menu → Install app.",
-          { duration: 10000 },
-        );
+        toast.info(messages.installHint, { duration: 10000 });
       }}
     >
       <Smartphone /> Install app
@@ -292,7 +290,7 @@ export async function request(path: string, data?: unknown) {
   if (!r.ok)
     throw Error(
       (await r.json().catch(() => null))?.message ||
-        "Service unavailable or access denied",
+        messages.serviceUnavailable,
     );
   return r.json();
 }
@@ -390,10 +388,10 @@ export function Access({
                       token,
                       ...fields,
                     });
-                    alert(result.message);
+                    toast.success(result.message);
                     location.assign("/login");
                   } catch (e) {
-                    toast.error(String(e));
+                    toast.error(errorText(e));
                   } finally {
                     set(false);
                   }
