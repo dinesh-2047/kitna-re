@@ -1,11 +1,38 @@
 import { expect, test } from "@playwright/test";
+import { MongoClient } from "mongodb";
+import { hash } from "bcryptjs";
+
+test.skip(!process.env.TEST_MONGO, "Only run against disposable replica set");
+
+test.beforeEach(async ({ page }) => {
+  const db = new MongoClient(process.env.TEST_MONGO!);
+  const email = crypto.randomUUID() + "@example.com";
+  const password = crypto.randomUUID();
+  try {
+    await db
+      .db()
+      .collection("users")
+      .insertOne({
+        email,
+        verified: true,
+        passwordHash: await hash(password, 10),
+        createdAt: new Date(),
+      });
+  } finally {
+    await db.close();
+  }
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.locator(".balance h2")).toHaveText("₹0");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+});
 test("50 offline saves survive closing, editing, settling and restoring", async ({
   page,
   context,
 }) => {
   page.on("pageerror", (e) => console.log(e.message));
-  await page.goto("/welcome");
-  await page.getByText("Skip", { exact: true }).click();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -56,10 +83,17 @@ test("50 offline saves survive closing, editing, settling and restoring", async 
   await p.getByRole("button", { name: "Excel", exact: true }).click();
   expect((await workbook).suggestedFilename()).toMatch(/xlsx$/);
 });
-test("responsive demo, dark mode and isolation", async ({ page }) => {
+test("responsive Trips, dark mode and offline reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/demo");
-  await expect(page.locator(".balance h2")).toHaveText("+₹4,500");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/trips");
+  await page.getByRole("button", { name: "New trip" }).click();
+  await page.getByLabel("Trip name").fill("Goa");
+  await page.getByRole("button", { name: "Create trip", exact: true }).click();
+  await expect(page.getByText(/Goa ·/)).toBeVisible();
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.getByText(/Goa ·/)).toBeVisible();
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     expect(
@@ -70,7 +104,10 @@ test("responsive demo, dark mode and isolation", async ({ page }) => {
   await expect(page.locator(".balance h2")).toHaveText("₹0");
 });
 test("PIN, encrypted backup and duplicate restore", async ({ page }) => {
-  await page.goto("/demo");
+  await page.getByRole("button", { name: "Add person" }).first().click();
+  await page.getByLabel("Name", { exact: true }).fill("Isha");
+  await page.getByText("Save person").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Settings" }).first().click();
   await page.getByLabel("New PIN").fill("123456");
   await page.getByLabel("Repeat PIN").fill("123456");
@@ -101,7 +138,7 @@ test("dashboard renders 10,000 persisted records", async ({ page }) => {
   await expect(page.locator(".balance h2")).toHaveText("₹0");
   await page.evaluate(async () => {
     await new Promise<void>((resolve, reject) => {
-      const req = indexedDB.open("kitna-re-guest");
+      const req = indexedDB.open("kitna-re-" + localStorage.owner);
       req.onsuccess = () => {
         const db = req.result,
           tx = db.transaction(["people", "transactions"], "readwrite");

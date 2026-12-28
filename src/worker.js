@@ -19,7 +19,9 @@ self.addEventListener("fetch", (e) => {
   if (
     u.origin !== location.origin ||
     e.request.method !== "GET" ||
-    u.pathname.startsWith("/api/")
+    u.pathname.startsWith("/api/") ||
+    u.pathname.startsWith("/downloads/") ||
+    u.pathname.startsWith("/.well-known/")
   )
     return;
   if (e.request.mode === "navigate") {

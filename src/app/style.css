@@ -980,3 +980,21 @@ input.amount {
 small {
   font-family: "Geist Variable", sans-serif;
 }
+
+.site .apk-download {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .actions .btn {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .actions .btn svg {
+    width: 16px;
+  }
+}
+@media (max-width: 345px) {
+  .site .actions .btn {
+    width: 100%;
+  }
+}

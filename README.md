@@ -1,12 +1,14 @@
 # kitna-re.
 
-**Kitna lena hai? Kitna dena hai?** A personal money and udhaar tracker for the web. Try the isolated demo at `/demo`, or start a clean ledger at `/welcome`. Guest records live in the current browser. Clearing storage can permanently erase them.
+**Kitna lena hai? Kitna dena hai?** A personal money and udhaar tracker for the web. Sign in online to set up your ledger. Clearing site data can erase unsynced entries.
+
+[Download the Android APK](https://kitna-re.vercel.app/downloads/kitna-re.apk) · [Android build and verification](android/README.md)
 
 ![Original rupee note and coin illustration](public/buddies.svg)
 
 ## Run locally
 
-Use Node 24 and npm. No service credentials are needed for local ledgers.
+Use Node 24 and npm. Configure MongoDB and Auth.js as described below to sign in.
 
 ```sh
 npm ci
@@ -28,7 +30,7 @@ Open once online. Wait for service worker activation and reload before disconnec
 - **Transactions** supports loans, repayments, due dates, references, categories, compressed JPEG receipts, duplication, reversals, recurring entries for review, soft deletion and version history. Restore records in Settings. Use a person's Settle balance action for a full repayment, or edit the proposed amount to make a partial repayment.
 - **Dashboard** offers Quick add and speech input, for example “Rahul ko 500 diye”. Verify the proposal before saving. More opens bulk input and saved templates. Ctrl or Cmd + K opens search.
 - **Groups** supports multiple payers and equal, custom or percentage splits. Group and accepted shared balances are separate from personal totals. Explicitly confirm completed group payments. A UPI request opens a payment app and never records success.
-- **Reports** includes date filtering, cash movement, activity, balances and aging. Download PDF, Excel, CSV and JSON statements. Full JSON or password-protected backups include all currencies and receipts. Statement CSV import requires existing matching people. Imports skip existing IDs and ask for confirmation. Cloud users can import guest data under Backup. Remove the guest PIN before migrating. Migration leaves the source intact.
+- **Reports** includes date filtering, cash movement, activity, balances and aging. Download PDF, Excel, CSV and JSON statements. Full JSON or password-protected backups include all currencies and receipts. Statement CSV import requires existing matching people. Imports skip existing IDs and ask for confirmation.
 - **Settings** offers currencies, theme, an optional screen lock, device unlock where supported, personal profile, UPI ID, alerts, session revocation and recently deleted records.
 
 ## Configuration and deployment
@@ -47,7 +49,7 @@ Next.js 16 App Router, strict TypeScript, React, Tailwind v4, Radix dialogs, Mot
 
 `src/lib/finance.ts` validates positive integer minor amounts, orders by timestamp and UUID, then derives each running balance. Lent and repayment made add to the balance. Borrowed and repayment received subtract. Each currency has its own ledger. Equal splits distribute leftover minor units by member order.
 
-`src/lib/local.ts` uses a separate IndexedDB per account, guest and demo. A local transaction writes the row, audit entry and account outbox together. Foreground events, retries, periodic sync, manual sync and supported background sync drain the queue. Server changes use a per-owner cursor. The sync endpoint checks session ownership and records the write and mutation ID in one MongoDB transaction. Concurrent edits pause the outbox for review. Tombstones propagate deletions. Browser Web Locks coordinate concurrent workers and tabs.
+`src/lib/local.ts` uses a separate IndexedDB per account. A local transaction writes the row, audit entry and account outbox together. Foreground events, retries, periodic sync, manual sync and supported background sync drain the queue. Server changes use a per-owner cursor. The sync endpoint checks session ownership and records the write and mutation ID in one MongoDB transaction. Concurrent edits pause the outbox for review. Tombstones propagate deletions. Browser Web Locks coordinate concurrent workers and tabs.
 
 ## Verification
 
