@@ -214,9 +214,10 @@ export default function Ledger({
       date: addDays(new Date(), 1).toISOString(),
     });
   const retry = useRef(0),
-    backoff = useRef(1000);
-  const sync = useCallback(
-    async function runSync() {
+    backoff = useRef(1000),
+    blocked = useRef("");
+  const runSync = useCallback(
+    async function execute(manual = false) {
       clearTimeout(retry.current);
       if (!navigator.onLine) {
         update("Offline");
@@ -226,21 +227,29 @@ export default function Ledger({
         update("Saved locally");
         return;
       }
+      if (!manual && blocked.current === store.owner) return;
+      blocked.current = "";
       update("Syncing…");
       try {
         await store.sync();
         backoff.current = 1000;
         update("Synced");
       } catch (e) {
-        update(String(e).replace("Error: ", ""));
-        if (!String(e).includes("Login required")) {
-          retry.current = window.setTimeout(runSync, backoff.current);
-          backoff.current = Math.min(60000, backoff.current * 2);
+        const message = String(e).replace("Error: ", "");
+        update(message);
+        if (message === "Login required" || message === "Sync forbidden") {
+          blocked.current = store.owner;
+          return;
         }
+        retry.current = window.setTimeout(() => execute(), backoff.current);
+        backoff.current = Math.min(60000, backoff.current * 2);
       }
     },
     [store],
   );
+  const sync = useCallback(() => {
+    void runSync(true);
+  }, [runSync]);
   const mounted = useRef(false);
   useEffect(() => {
     if (!mounted.current) {
@@ -294,10 +303,12 @@ export default function Ledger({
   useEffect(() => {
     const run = () => {
       tick(new Date());
-      sync();
+      void runSync();
     };
     const timer = setInterval(run, 45000),
-      soon = setTimeout(sync, 350);
+      soon = setTimeout(() => {
+        void runSync();
+      }, 350);
     for (const event of ["online", "offline", "focus"])
       window.addEventListener(event, run);
     navigator.serviceWorker?.addEventListener("message", run);
@@ -309,7 +320,7 @@ export default function Ledger({
         window.removeEventListener(event, run);
       navigator.serviceWorker?.removeEventListener("message", run);
     };
-  }, [sync, pending]);
+  }, [runSync, pending]);
   if (!data) return <div className="center">Loading balances…</div>;
   const personList = people
     .filter(

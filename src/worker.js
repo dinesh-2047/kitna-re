@@ -45,6 +45,12 @@ self.addEventListener("sync", (e) => {
         const store = database(e.tag.slice(7));
         try {
           await store.sync();
+        } catch (err) {
+          if (
+            !String(err).includes("Login required") &&
+            !String(err).includes("Sync forbidden")
+          )
+            throw err;
         } finally {
           store.db.close();
         }

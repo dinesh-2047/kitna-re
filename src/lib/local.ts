@@ -93,7 +93,11 @@ export function database(owner: string) {
         });
         if (!response.ok)
           throw Error(
-            response.status === 401 ? "Login required" : "Sync failed",
+            response.status === 401
+              ? "Login required"
+              : response.status === 403
+                ? "Sync forbidden"
+                : "Sync failed",
           );
         const { changes, accepted, conflict, more } =
           (await response.json()) as {
