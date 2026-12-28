@@ -602,7 +602,7 @@ export default function Ledger({
     >
       <aside>
         <div className="line">
-          <Brand />
+          <Brand appHref="/dashboard" />
           <button
             aria-label="Toggle sidebar"
             onClick={() => {

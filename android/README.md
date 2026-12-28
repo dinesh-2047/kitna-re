@@ -2,7 +2,7 @@
 
 The universal release APK is in [public/downloads/kitna-re.apk](../public/downloads/kitna-re.apk). The homepage serves that file directly. It targets Android 15 and supports Android 6 or later with a compatible, up-to-date browser.
 
-The launcher opens https://kitna-re.vercel.app/dashboard as a Trusted Web Activity using Android Browser Helper. This keeps authentication, Trips, exports, the offline ledger and service worker on the same production origin. Updates to the website are available without replacing the APK. Sign in online first and allow the site to finish caching. The app uses the selected browser's site data. Clearing it can erase unsynced entries.
+The launcher opens https://kitna-re.vercel.app/login?app=android as a Trusted Web Activity using Android Browser Helper. This keeps authentication, Trips, exports, the offline ledger and service worker on the same production origin. Updates to the website are available without replacing the APK. Signed-out launches and logout show the login screen. Existing sessions and previously synced offline users can resume the dashboard. Sign in online first and allow the site to finish caching. The app uses the selected browser's site data. Clearing it can erase unsynced entries.
 
 ## Deploy and check
 

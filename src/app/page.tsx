@@ -2,13 +2,16 @@
 import { useState, useEffect } from "react";
 import { Landing, Access, request } from "@/components/public";
 import { Toaster, toast } from "sonner";
+import { initialiseAppWindow } from "@/lib/app-mode";
 import { getSession } from "next-auth/react";
 import { Lock } from "@/features/lock";
 import Ledger from "@/features/ledger";
 import { database, Store } from "@/lib/local";
 import { messages, errorText } from "@/lib/messages";
 export default function Page() {
-  const [path, set] = useState(""),
+  // The service worker serves this same HTML for every navigation. Do not
+  // paint the public landing page until the browser confirms the route.
+  const [path, set] = useState<string | null>(null),
     [config, configure] = useState({ enabled: false, google: false }),
     [store, connect] = useState<Store>(),
     [name, identify] = useState("");
@@ -66,8 +69,15 @@ export default function Page() {
         .catch(() => toast.error(messages.offlineUnavailable));
     }
     const page = location.pathname.split("/")[1];
-    set(page);
-    if (!page) return;
+    const { launched, app } = initialiseAppWindow();
+    if (app && ["", "features", "faq"].includes(page)) {
+      location.replace("/login");
+      return;
+    }
+    if (!page) {
+      set("");
+      return;
+    }
     if (["features", "faq"].includes(page)) {
       location.replace("/#" + page);
       return;
@@ -76,7 +86,15 @@ export default function Page() {
       location.replace("/login");
       return;
     }
+    // Only a launcher visit may resume an existing ledger. Explicit /login
+    // visits (including expired sessions) must stay on the login screen.
+    const cachedOwner =
+      localStorage.owner && !["guest", "demo"].includes(localStorage.owner)
+        ? localStorage.owner
+        : "";
+    const resume = launched && !!cachedOwner;
     if (
+      !resume &&
       [
         "login",
         "register",
@@ -91,14 +109,13 @@ export default function Page() {
     ) {
       request("account")
         .then(configure)
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => set(page));
       return;
     }
+    if (!resume) set(page);
     async function start() {
-      let owner =
-        localStorage.owner && !["guest", "demo"].includes(localStorage.owner)
-          ? localStorage.owner
-          : "";
+      let owner = cachedOwner;
       if (navigator.onLine) {
         try {
           const cfg = await request("account");
@@ -127,6 +144,10 @@ export default function Page() {
         location.replace("/login");
         return;
       }
+      if (resume) {
+        history.replaceState(null, "", "/dashboard");
+        set("dashboard");
+      }
       connect(database(owner));
     }
     start().catch((e) => toast.error(errorText(e)));
@@ -134,7 +155,11 @@ export default function Page() {
   return (
     <>
       <Toaster richColors position="top-center" />
-      {!path ? (
+      {path === null ? (
+        <div role="status" className="center">
+          <img src="/mark.svg" width="52" height="52" alt="Opening kitna-re" />
+        </div>
+      ) : path === "" ? (
         <Landing />
       ) : store ? (
         <Lock store={store}>
