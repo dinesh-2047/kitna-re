@@ -306,6 +306,18 @@ const pages: Record<string, string> = {
   terms:
     "Verify your records and payments independently. This app records balances and does not move money. Keep secure backups. Use only contact information you have permission to store.",
 };
+const authErrors: Record<string, string> = {
+  google_account:
+    "This account uses Google sign-in. Continue with Google, or use Forgot password to set a password.",
+  unverified_account:
+    "Verify your email address first using the link we sent, or register again to get a new link.",
+  unverified_google: "Your Google email address must be verified to sign in.",
+  suspended: "This account has been suspended.",
+  OAuthAccountNotLinked:
+    "This email is already registered. Sign in with your original method.",
+  AccessDenied:
+    "Sign-in was denied. Verify your email or use your original sign-in method.",
+};
 export function Access({
   page,
   enabled,
@@ -323,11 +335,17 @@ export function Access({
     "reset-password": "Reset password",
   };
   const [busy, set] = useState(false);
+  const [notice, setNotice] = useState(() => {
+    if (typeof window === "undefined" || page !== "login") return "";
+    const code = new URLSearchParams(location.search).get("error");
+    return code ? authErrors[code] || "" : "";
+  });
   return (
     <div className="center">
       <Brand />
       <div className="panel stack">
         <h2>{title[page] || page}</h2>
+        {notice && <p className="notice">{notice}</p>}
         {pages[page] ? (
           <>
             <p>{pages[page]}</p>
@@ -345,6 +363,7 @@ export function Access({
                 onSubmit={async (e) => {
                   e.preventDefault();
                   set(true);
+                  setNotice("");
                   const fields = Object.fromEntries(
                     new FormData(e.currentTarget),
                   );
@@ -354,10 +373,13 @@ export function Access({
                         ...fields,
                         redirect: false,
                       });
-                      if (r?.error)
-                        throw Error(
-                          "Check your credentials and verify your email. Too many attempts may temporarily block login.",
-                        );
+                      if (r?.error) {
+                        const message =
+                          (r.code && authErrors[r.code]) ||
+                          "Check your credentials and verify your email. Too many attempts may temporarily block login.";
+                        setNotice(message);
+                        throw Error(message);
+                      }
                       location.assign("/dashboard");
                       return;
                     }

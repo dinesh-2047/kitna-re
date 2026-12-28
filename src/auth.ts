@@ -1,10 +1,17 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { database, limit } from "@/lib/server";
 import { ObjectId } from "mongodb";
+class GoogleAccountError extends CredentialsSignin {
+  code = "google_account";
+}
+class UnverifiedAccountError extends CredentialsSignin {
+  code = "unverified_account";
+}
 export const { handlers, auth } = NextAuth({
+  pages: { signIn: "/login", error: "/login" },
   providers: [
     ...(process.env.AUTH_GOOGLE_ID ? [Google] : []),
     Credentials({
@@ -17,13 +24,13 @@ export const { handlers, auth } = NextAuth({
         )
           .collection("users")
           .findOne({ email });
-        if (
-          !u?.passwordHash ||
-          !u.verified ||
-          u.suspended ||
-          !(await compare(String(c.password), u.passwordHash))
-        )
+        if (!u || u.suspended) return null;
+        if (!u.passwordHash) {
+          if (u.verified) throw new GoogleAccountError();
           return null;
+        }
+        if (!(await compare(String(c.password), u.passwordHash))) return null;
+        if (!u.verified) throw new UnverifiedAccountError();
         return { id: String(u._id), name: u.name, email };
       },
     }),
@@ -31,7 +38,8 @@ export const { handlers, auth } = NextAuth({
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider !== "google") return true;
-      if (!profile?.email_verified || !profile.email) return false;
+      if (!profile?.email_verified || !profile.email)
+        return "/login?error=unverified_google";
       const email = profile.email.toLowerCase();
       const u = await (
         await database()
@@ -48,7 +56,9 @@ export const { handlers, auth } = NextAuth({
           },
           { upsert: true, returnDocument: "after" },
         );
-      return !u?.suspended && !!u?.verified;
+      if (u?.suspended) return "/login?error=suspended";
+      if (!u?.verified) return "/login?error=unverified_account";
+      return true;
     },
     async jwt({ token, user }) {
       const db = await database();
