@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Download,
   ArrowUpRight,
   Menu,
   X,
@@ -69,6 +70,19 @@ const features = [
     "Sign in to sync across devices and export a backup anytime.",
   ],
 ] as const;
+function AndroidDownload() {
+  return (
+    <a
+      className="btn outline apk-download"
+      href="/downloads/kitna-re.apk"
+      download="kitna-re.apk"
+      type="application/vnd.android.package-archive"
+    >
+      <Download aria-hidden="true" /> Download APK
+    </a>
+  );
+}
+
 export function Landing() {
   const [open, toggle] = useState(false);
   return (
@@ -141,9 +155,7 @@ export function Landing() {
             <a className="btn lime" href="/register">
               Get started free <ArrowRight />
             </a>
-            <a className="btn outline" href="/login">
-              Log in
-            </a>
+            <AndroidDownload />
           </div>
           <div className="points">
             <span>
@@ -238,7 +250,12 @@ export function Landing() {
           this browser, so you can add entries even in airplane mode. Back up
           regularly to protect against device loss.
         </p>
-        <Install />
+        <h3>kitna-re for Android</h3>
+        <p>
+          Download the APK on your Android phone. Open the file to install it,
+          then sign in online once before using your ledger offline.
+        </p>
+        <AndroidDownload />
       </section>
       <section className="wrap block" id="faq">
         <h2>FAQs</h2>

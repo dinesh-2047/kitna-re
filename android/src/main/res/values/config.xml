@@ -1,0 +1,8 @@
+<resources>
+    <color name="lime">#B9F65A</color>
+    <string name="start_url" translatable="false">https://kitna-re.vercel.app/dashboard</string>
+    <string name="asset_statements" translatable="false">[{
+        \"relation\":[\"delegate_permission/common.handle_all_urls\"],
+        \"target\":{\"namespace\":\"web\",\"site\":\"https://kitna-re.vercel.app\"}
+    }]</string>
+</resources>

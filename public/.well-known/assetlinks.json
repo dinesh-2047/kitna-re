@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.kitna_re",
+      "sha256_cert_fingerprints": ["C1:13:8A:F9:9F:07:29:D9:F5:8E:DC:24:53:B1:C5:22:B1:61:4B:95:AD:81:7D:B7:26:AC:B6:16:79:3E:FE:BB"]
+    }
+  }
+]

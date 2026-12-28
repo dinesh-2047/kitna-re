@@ -7,3 +7,10 @@ public/sw.js
 test-results
 playwright-report
 AGENTS.md
+android/.gradle/
+android/build/
+android/local.properties
+android/.idea/
+*.jks
+*.keystore
+*.p12
