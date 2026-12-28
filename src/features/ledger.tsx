@@ -30,7 +30,6 @@ import {
   Mic,
   Link2,
   RefreshCw,
-  Shield,
   Camera,
   Ellipsis,
 } from "lucide-react";
@@ -67,7 +66,6 @@ const nav = [
   ["backup", Database],
   ["settings", Settings],
   ["help", HelpCircle],
-  ["admin", Shield],
 ] as const;
 const title = (s: string) =>
   s.replace("-", " ").replace(/^./, (c) => c.toUpperCase());
@@ -602,9 +600,7 @@ export default function Ledger({
           </button>
         </div>
         {nav
-          .filter(
-            ([p]) => store.cloud || !["admin", "shared-ledgers"].includes(p),
-          )
+          .filter(([p]) => store.cloud || p !== "shared-ledgers")
           .map(([p, Icon]) => (
             <button
               key={p}
@@ -741,7 +737,7 @@ export default function Ledger({
               <div className="grid2">
                 <div className="balance stack">
                   <div>Net outstanding balance · {currency}</div>
-                  <h2>{money(net)}</h2>
+                  <h2 className={net < 0 ? "negative" : ""}>{money(net)}</h2>
                   <div className="pair">
                     <div>
                       To receive<strong>{money(receive)}</strong>

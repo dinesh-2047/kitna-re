@@ -647,6 +647,9 @@ small {
   color: var(--lime);
   font-family: "Manrope Variable", sans-serif;
 }
+.app .balance h2.negative {
+  color: #ff6b6b;
+}
 .balance .pair {
   padding-top: 24px;
   border-top: 1px solid #ffffff30;
